@@ -12,3 +12,8 @@ handler = "GetUsersHandler"
 path    = "/api/v1/users"
 method  = "POST"
 handler = "CreateUserHandler"
+
+[[routes]]
+path    = "/api/v1/notify"
+method  = "POST"
+handler = "SendNotificationHandler"

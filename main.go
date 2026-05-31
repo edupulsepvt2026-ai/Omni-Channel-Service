@@ -6,7 +6,9 @@ import (
 
 	"omniChannelservice/apigateway"
 	"omniChannelservice/db"
+	"omniChannelservice/integration"
 	"omniChannelservice/router"
+	"omniChannelservice/service"
 	"omniChannelservice/tomlloader"
 	"omniChannelservice/util"
 )
@@ -38,10 +40,15 @@ func main() {
 		log.Info("database ready")
 	}
 
-	// ── 4. Build router from routes.toml ──────────────────────────────────
-	mux := router.New(cfg.Routes.Routes, log)
+	// ── 4. Build async notification service ──────────────────────────────
+	comm := integration.NewCommunicator(cfg.Communication, log)
+	notifier := service.NewNotificationService(comm, log)
+	defer notifier.Close()
 
-	// ── 5. Assemble and start API gateway ─────────────────────────────────
+	// ── 5. Build router from routes.toml ──────────────────────────────────
+	mux := router.New(cfg.Routes.Routes, log, notifier)
+
+	// ── 6. Assemble and start API gateway ─────────────────────────────────
 	addr := fmt.Sprintf("%s:%d", cfg.App.Server.Host, cfg.App.Server.Port)
 	gw := apigateway.New(addr, mux, log)
 

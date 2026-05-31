@@ -48,6 +48,26 @@ type DBSection struct {
 	Encrypt  bool   `toml:"encrypt"`
 }
 
+type ServiceConfig struct {
+	ServiceURL      string `toml:"service_url"`
+	APIKey          string `toml:"api_key"`
+	SMSSender       string `toml:"sms_sender"`
+	WhatsAppSender  string `toml:"whatsapp_sender"`
+	Timeout         int    `toml:"timeout"`
+	Enabled         bool   `toml:"enabled"`
+	SMTPHost        string `toml:"smtp_host"`
+	SMTPPort        int    `toml:"smtp_port"`
+	SMTPUser        string `toml:"smtp_user"`
+	SMTPPass        string `toml:"smtp_pass"`
+	FromEmail       string `toml:"from_email"`
+}
+
+type CommunicationConfig struct {
+	SMS      ServiceConfig `toml:"sms"`
+	WhatsApp ServiceConfig `toml:"whatsapp"`
+	Email    ServiceConfig `toml:"email"`
+}
+
 // RouteEntry represents a single route declaration.
 type RouteEntry struct {
 	Path    string `toml:"path"`
@@ -62,9 +82,10 @@ type RoutesConfig struct {
 
 // Config aggregates all parsed configurations.
 type Config struct {
-	App    AppConfig
-	DB     DBConfig
-	Routes RoutesConfig
+	App           AppConfig
+	DB            DBConfig
+	Routes        RoutesConfig
+	Communication CommunicationConfig
 }
 
 // Load reads all TOML files from the given directory and returns a Config.
@@ -79,6 +100,9 @@ func Load(dir string) (*Config, error) {
 	}
 	if err := loadFile(filepath.Join(dir, "routes.toml"), &cfg.Routes); err != nil {
 		return nil, fmt.Errorf("routes.toml: %w", err)
+	}
+	if err := loadFile(filepath.Join(dir, "communication.toml"), &cfg.Communication); err != nil {
+		return nil, fmt.Errorf("communication.toml: %w", err)
 	}
 
 	return cfg, nil
